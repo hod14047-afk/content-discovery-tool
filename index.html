@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html class="dark" dir="rtl" lang="fa">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>ابزار کشف محتوا</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css"/>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Tailwind CSS Configuration
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00a651",
+                        "background-light": "#f0fff7",
+                        "background-dark": "#002a14",
+                    },
+                    fontFamily: {
+                        "display": ["Vazirmatn", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Custom styles for the body and form elements */
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #00a651;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        .result-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark">
+<div class="relative flex h-auto min-h-screen w-full flex-col font-display">
+    <div class="flex h-full grow flex-col">
+        <!-- Header Section -->
+        <header class="flex items-center justify-between whitespace-nowrap border-b border-primary/20 px-6 sm:px-10 py-4">
+            <div class="flex items-center gap-4 text-slate-800 dark:text-white">
+                <div class="h-6 w-6 text-primary">
+                    <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z" fill="currentColor"></path>
+                    </svg>
+                </div>
+                <h2 class="text-lg font-bold">ابزار هوشمند کشف محتوا</h2>
+            </div>
+            <!-- Settings button to trigger API key modal -->
+            <button id="settings-button" class="flex h-10 w-10 items-center justify-center rounded-full bg-background-light dark:bg-primary/20 text-slate-800 dark:text-white transition-colors hover:bg-primary/10 dark:hover:bg-primary/40">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M244.3,131.65,229.06,112.3a8,8,0,0,0-13.49,6.08v19.24a8,8,0,0,0,13.49,6.08l15.24-19.37A8,8,0,0,0,244.3,131.65Zm-32.22,33.2a8,8,0,0,0,0,11.31l16.9,16.91a8,8,0,0,0,11.31-11.31l-16.9-16.91a8,8,0,0,0-11.31,0Zm-183.2,16.9a8,8,0,0,0,11.32,0l16.9-16.9a8,8,0,0,0-11.31-11.32L28.88,181.8a8,8,0,0,0,0,11.31ZM128,72a56,56,0,1,0,56,56A56.06,56.06,0,0,0,128,72Zm0,96a40,40,0,1,1,40-40A40,40,0,0,1,128,168ZM26.94,137.68a8,8,0,0,0-13.49-6.08L-1.79,151a8,8,0,0,0,0,10l15.24,19.37a8,8,0,0,0,13.49-6.08V155.05A8,8,0,0,0,26.94,137.68ZM227.12,74.2a8,8,0,0,0-11.31,0l-16.91,16.9a8,8,0,0,0,11.31,11.32l16.91-16.9a8,8,0,0,0,0-11.32ZM128,24a8,8,0,0,0-8,8V51.27a8,8,0,0,0,16,0V32A8,8,0,0,0,128,24Zm-72,24.88a8,8,0,0,0-11.31,11.31l16.9,16.91a8,8,0,0,0,11.31-11.32ZM128,204.73V224a8,8,0,0,0,16,0V204.73a8,8,0,0,0-16,0Z"></path></svg>
+            </button>
+        </header>
+        <!-- Main content area -->
+        <main class="flex flex-1 justify-center p-4 sm:p-6 md:p-8">
+            <div class="w-full max-w-7xl space-y-8">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900 dark:text-white text-center">ابزار کشف محتوا</h1>
+                    <p class="text-center text-slate-600 dark:text-slate-400 mt-2">موضوعات پرطرفدار در حوزه کاری خود را پیدا کنید.</p>
+                </div>
+                <!-- Filters Section -->
+                <div class="space-y-6 rounded-xl border border-primary/20 p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Instagram Search Column -->
+                        <div class="space-y-2">
+                            <label for="instagram-username" class="text-sm font-medium text-slate-800 dark:text-slate-200">۱. نام کاربری اینستاگرام</label>
+                            <input id="instagram-username" class="w-full rounded-lg border border-primary/20 bg-background-light dark:bg-primary/10 p-4 text-slate-800 dark:text-slate-200 placeholder:text-slate-500 dark:placeholder:text-slate-400" placeholder="مثال: keshavarzi_online" type="text"/>
+                        </div>
+                        <!-- Web Search Column -->
+                        <div class="space-y-2">
+                            <label for="web-search-query" class="text-sm font-medium text-slate-800 dark:text-slate-200">۲. موضوع جستجوی مقالات</label>
+                            <input id="web-search-query" class="w-full rounded-lg border border-primary/20 bg-background-light dark:bg-primary/10 p-4 text-slate-800 dark:text-slate-200 placeholder:text-slate-500 dark:placeholder:text-slate-400" placeholder="مثال: بهترین کود برای گندم در پاییز" type="text"/>
+                        </div>
+                    </div>
+                    <!-- Date Filter Section -->
+                    <div class="border-t border-primary/10 pt-4">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">۳. فیلتر زمانی (برای اینستاگرام)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="filter-year" class="text-sm font-medium text-slate-800 dark:text-slate-200">سال</label>
+                                <select id="filter-year" class="w-full mt-1 rounded-lg border border-primary/20 bg-background-light dark:bg-primary/10 p-2 text-slate-800 dark:text-slate-200">
+                                    <option value="all">همه سال‌ها</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filter-month" class="text-sm font-medium text-slate-800 dark:text-slate-200">ماه</label>
+                                <select id="filter-month" class="w-full mt-1 rounded-lg border border-primary/20 bg-background-light dark:bg-primary/10 p-2 text-slate-800 dark:text-slate-200">
+                                    <option value="all">همه ماه‌ها</option>
+                                    <option value="1">فروردین</option>
+                                    <option value="2">اردیبهشت</option>
+                                    <option value="3">خرداد</option>
+                                    <option value="4">تیر</option>
+                                    <option value="5">مرداد</option>
+                                    <option value="6">شهریور</option>
+                                    <option value="7">مهر</option>
+                                    <option value="8">آبان</option>
+                                    <option value="9">آذر</option>
+                                    <option value="10">دی</option>
+                                    <option value="11">بهمن</option>
+                                    <option value="12">اسفند</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                 <!-- Confirm Button -->
+                <div class="py-4">
+                    <button id="confirm-button" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-14 px-4 bg-primary text-white text-lg font-bold shadow-lg shadow-primary/30 transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span id="button-text">جستجوی محتوا</span>
+                        <div id="button-loader" class="hidden loader !w-6 !h-6 !border-4"></div>
+                    </button>
+                </div>
+                <!-- Results Section -->
+                <div id="results-container" class="p-4 sm:p-6 md:p-8 space-y-6 hidden">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">نتایج یافت شده</h2>
+                        <button id="export-all-button" class="flex items-center gap-2 text-sm bg-primary/10 text-primary hover:bg-primary/20 transition-colors px-4 py-2 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-91.56-2.44a8,8,0,0,0,11.12,0l48-48a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L75.88,82.24a8,8,0,0,0-11.32,11.32Z"></path></svg>
+                            <span>خروجی کلی از نتایج</span>
+                        </button>
+                    </div>
+                    <div id="results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- API results will be dynamically inserted here -->
+                    </div>
+                </div>
+                 <div id="placeholder-container" class="text-center py-10">
+                    <p id="placeholder-text" class="text-slate-500 dark:text-slate-400">نتایج پس از وارد کردن کلید API و تکمیل فرم، در اینجا نمایش داده می‌شوند.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const settingsButton = document.getElementById('settings-button');
+        const confirmButton = document.getElementById('confirm-button');
+        const buttonText = document.getElementById('button-text');
+        const buttonLoader = document.getElementById('button-loader');
+        const resultsDiv = document.getElementById('results');
+        const resultsContainer = document.getElementById('results-container');
+        const placeholderContainer = document.getElementById('placeholder-container');
+        const usernameInput = document.getElementById('instagram-username');
+        const webSearchInput = document.getElementById('web-search-query');
+        const yearFilter = document.getElementById('filter-year');
+        const monthFilter = document.getElementById('filter-month');
+        const exportAllButton = document.getElementById('export-all-button');
+
+        let apiKey = localStorage.getItem('apiKey');
+        let allResultsData = [];
+
+        // Populate year filter
+        const currentYear = new Date().toLocaleDateString('fa-IR-u-nu-latn', { year: 'numeric' });
+        for (let i = 0; i < 5; i++) {
+            const year = parseInt(currentYear) - i;
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            yearFilter.appendChild(option);
+        }
+
+        const startSearch = async () => {
+            if (!apiKey) {
+                Swal.fire({ icon: 'warning', title: 'کلید RapidAPI یافت نشد', text: 'لطفاً کلید RapidAPI خود را در بخش تنظیمات وارد کنید.', confirmButtonText: 'باشه' });
+                return;
+            }
+
+            const username = usernameInput.value.trim();
+            const webQuery = webSearchInput.value.trim();
+
+            if (!username && !webQuery) {
+                Swal.fire({ icon: 'error', title: 'فرم خالی است', text: 'لطفاً حداقل نام کاربری اینستاگرام یا یک عبارت جستجو را وارد کنید.', confirmButtonText: 'باشه' });
+                return;
+            }
+            
+            confirmButton.disabled = true;
+            buttonText.classList.add('hidden');
+            buttonLoader.classList.remove('hidden');
+            resultsDiv.innerHTML = '';
+            allResultsData = [];
+            resultsContainer.classList.remove('hidden');
+            placeholderContainer.style.display = 'none';
+
+            const promises = [];
+            if (username) promises.push(fetchInstagramData(username));
+            if (webQuery) promises.push(fetchWebArticles(webQuery));
+
+            const settledPromises = await Promise.allSettled(promises);
+            let rawResults = [];
+            settledPromises.forEach(result => {
+                if (result.status === 'fulfilled' && Array.isArray(result.value)) {
+                    rawResults.push(...result.value);
+                }
+            });
+
+            const selectedYear = yearFilter.value;
+            const selectedMonth = monthFilter.value;
+
+            const filteredResults = rawResults.filter(item => {
+                if (item.type !== 'Instagram' || (!selectedYear && !selectedMonth) || (selectedYear === 'all' && selectedMonth === 'all')) {
+                    return true;
+                }
+                const itemYear = item.date.toLocaleDateString('fa-IR-u-nu-latn', { year: 'numeric' });
+                const itemMonth = item.date.toLocaleDateString('fa-IR-u-nu-latn', { month: 'numeric' });
+                
+                const yearMatch = selectedYear === 'all' || itemYear === selectedYear;
+                const monthMatch = selectedMonth === 'all' || itemMonth === selectedMonth;
+                
+                return yearMatch && monthMatch;
+            });
+            
+            allResultsData = filteredResults;
+
+            if (allResultsData.length > 0) {
+                allResultsData.forEach(renderResultCard);
+            } else {
+                resultsDiv.innerHTML = '<p class="text-center text-slate-500 dark:text-slate-400 col-span-full">هیچ نتیجه‌ای مطابق با فیلترهای شما یافت نشد.</p>';
+            }
+
+            confirmButton.disabled = false;
+            buttonText.classList.remove('hidden');
+            buttonLoader.classList.add('hidden');
+        };
+        
+        const fetchInstagramData = async (username) => {
+            const options = { method: 'POST', headers: { 'X-Rapidapi-Key': apiKey, 'X-Rapidapi-Host': 'instagram120.p.rapidapi.com', 'Content-Type': 'application/json' }, body: JSON.stringify({ username, maxId: "" }) };
+            try {
+                const response = await fetchWithRetry('https://instagram120.p.rapidapi.com/api/instagram/posts', options);
+                const result = await response.json();
+                if (result.result && result.result.edges) {
+                    return result.result.edges.map(edge => {
+                        const post = edge.node;
+                        return {
+                            type: 'Instagram',
+                            mediaUrl: post.video_versions?.[0]?.url_wrapped || post.image_versions2?.candidates?.[0]?.url,
+                            mediaType: post.media_type === 2 ? 'video' : 'image',
+                            content: post.caption?.text || 'بدون کپشن',
+                            date: new Date(post.taken_at * 1000),
+                        };
+                    });
+                }
+                return [];
+            } catch (error) {
+                console.error('Error fetching Instagram data:', error);
+                Swal.fire({ icon: 'error', title: 'خطای اینستاگرام', text: 'سرویس اینستاگرام در حال حاضر در دسترس نیست یا نام کاربری نامعتبر است.', confirmButtonText: 'باشه' });
+                return [];
+            }
+        };
+
+        const fetchWebArticles = async (query) => {
+            const systemPrompt = `You are a search assistant. Find relevant articles for the user's query. For each of the top 4 results, provide its title and a short, one-sentence description. Present them as a markdown list, starting each item with '- '.`;
+            const payload = {
+                contents: [{ parts: [{ text: `Find articles about: "${query}"` }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=`;
+
+            try {
+                const response = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                const text = candidate?.content?.parts?.[0]?.text;
+                const sources = candidate?.groundingMetadata?.groundingAttributions?.map(attr => ({ uri: attr.web?.uri, title: attr.web?.title })) || [];
+                
+                if (text) {
+                    const articles = text.split('\n- ').filter(item => item.trim() !== '');
+                    return articles.map((articleText, index) => {
+                        const titleMatch = articleText.match(/\*\*(.*?)\*\*/);
+                        let title = `مقاله ${index + 1}`;
+                        let description = articleText;
+                        if (titleMatch && titleMatch[1]) {
+                            title = titleMatch[1];
+                            description = description.replace(`**${title}**`, '').replace(':', '').trim();
+                        }
+                        const source = sources[index] || null;
+                        return { type: 'مقالات وب', title: title, content: description, sourceUrl: source ? source.uri : null };
+                    });
+                }
+                return [];
+            } catch (error) {
+                console.error('Error fetching web articles via Gemini:', error);
+                Swal.fire({ icon: 'error', title: 'خطای جستجوی وب', text: 'سرویس جستجو در حال حاضر پاسخگو نیست.', confirmButtonText: 'باشه' });
+                return [];
+            }
+        };
+        
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if ([503, 429].includes(response.status)) throw new Error(`Server error: ${response.status}`);
+                    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                    return response;
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed for ${url}:`, error.message);
+                    if (i < retries - 1) await new Promise(res => setTimeout(res, delay *= 2));
+                    else throw error;
+                }
+            }
+        }
+
+        const renderResultCard = (data) => {
+            const card = document.createElement('div');
+            card.className = 'result-card rounded-lg border border-primary/20 bg-white dark:bg-primary/10 p-4 shadow-md overflow-hidden';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'flex-grow';
+
+            if (data.type === 'Instagram') {
+                contentDiv.innerHTML = `${data.mediaType === 'image' ? `<img src="${data.mediaUrl}" alt="تصویر پست" class="rounded-md object-cover w-full h-48 mb-4" onerror="this.onerror=null;this.src='https://placehold.co/400x400/f0fff7/00a651?text=Image';">` : `<video controls class="rounded-md object-cover w-full h-48 mb-4" src="${data.mediaUrl}" onerror="this.parentNode.innerHTML = '<img src=\\'https://placehold.co/400x400/f0fff7/00a651?text=Video\\'>'"></video>`} <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed mb-2 line-clamp-4">${data.content}</p> <p class="text-xs text-left text-slate-500 dark:text-slate-400">${data.date.toLocaleDateString('fa-IR')}</p>`;
+            } else {
+                contentDiv.innerHTML = `<h3 class="font-bold text-md text-slate-900 dark:text-white mb-2">${data.title}</h3> <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed mb-2 line-clamp-3">${data.content}</p> ${data.sourceUrl ? `<a href="${data.sourceUrl}" target="_blank" class="text-xs text-blue-600 dark:text-blue-400 hover:underline break-all">ادامه مطلب...</a>` : ''}`;
+            }
+            
+            const footerDiv = document.createElement('div');
+            footerDiv.className = 'mt-4 pt-4 border-t border-primary/10 flex items-center justify-end gap-2';
+
+            const downloadButton = document.createElement('button');
+            downloadButton.className = 'flex items-center gap-2 text-sm text-primary hover:opacity-80 transition-opacity';
+            downloadButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-91.56-2.44a8,8,0,0,0,11.12,0l48-48a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L75.88,82.24a8,8,0,0,0-11.32,11.32Z"></path></svg><span>دانلود</span>`;
+            downloadButton.addEventListener('click', () => {
+                if (data.mediaUrl) downloadContent(data.mediaUrl, `instagram_${Date.now()}.${data.mediaType === 'video' ? 'mp4' : 'jpg'}`);
+                const textContent = data.type === 'Instagram' ? data.content : `${data.title}\n\n${data.content}\n\nSource: ${data.sourceUrl || 'N/A'}`;
+                downloadContent(new Blob([textContent], {type: 'text/plain;charset=utf-8'}), `content_${Date.now()}.txt`);
+            });
+
+            footerDiv.appendChild(downloadButton);
+            card.appendChild(contentDiv);
+            card.appendChild(footerDiv);
+            resultsDiv.appendChild(card);
+        };
+
+        const downloadContent = (blobOrUrl, fileName) => {
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            document.body.appendChild(a);
+
+            const handleDownload = (blob) => {
+                const url = window.URL.createObjectURL(blob);
+                a.href = url; a.download = fileName; a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            };
+
+            if (typeof blobOrUrl === 'string') {
+                Swal.fire({ title: 'در حال آماده‌سازی دانلود...', text: 'لطفاً منتظر بمانید.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                fetch(blobOrUrl).then(response => { if (!response.ok) throw new Error('Network response was not ok.'); return response.blob(); }).then(blob => { Swal.close(); handleDownload(blob); }).catch(e => {
+                    console.error('Download failed:', e);
+                    Swal.fire({ icon: 'error', title: 'خطا در دانلود', text: 'دانلود مستقیم فایل ممکن نیست. لطفاً روی لینک راست کلیک کرده و "Save Link As" را انتخاب کنید.' });
+                    window.open(blobOrUrl, '_blank');
+                });
+            } else { handleDownload(blobOrUrl); }
+        };
+        
+        const exportAllData = () => {
+            if (allResultsData.length === 0) {
+                Swal.fire({ icon: 'info', title: 'محتوایی برای خروجی وجود ندارد', text: 'لطفاً ابتدا یک جستجو انجام دهید.', confirmButtonText: 'باشه' });
+                return;
+            }
+            let fullText = `خروجی نتایج جستجو - تاریخ: ${new Date().toLocaleDateString('fa-IR')}\n\n`;
+            fullText += "================================================\n\n";
+            allResultsData.forEach((item, index) => {
+                if (item.type === 'Instagram') {
+                    fullText += `مورد ${index + 1}: [پست اینستاگرام]\n`;
+                    fullText += `تاریخ: ${item.date.toLocaleDateString('fa-IR')}\n`;
+                    fullText += `محتوا:\n${item.content}\n`;
+                    fullText += `لینک رسانه: ${item.mediaUrl || 'N/A'}\n\n`;
+                } else {
+                    fullText += `مورد ${index + 1}: [مقاله وب]\n`;
+                    fullText += `عنوان: ${item.title}\n`;
+                    fullText += `توضیحات:\n${item.content}\n`;
+                    fullText += `لینک منبع: ${item.sourceUrl || 'N/A'}\n\n`;
+                }
+                fullText += "================================================\n\n";
+            });
+            downloadContent(new Blob([fullText], {type: 'text/plain;charset=utf-8'}), 'Exported_Results.txt');
+        };
+
+        settingsButton.addEventListener('click', async () => {
+           const { value: newApiKey } = await Swal.fire({ title: 'تنظیمات کلید API', html: `<input id="swal-input1" class="swal2-input" placeholder="کلید RapidAPI" value="${apiKey || ''}">`, focusConfirm: false, showCancelButton: true, confirmButtonText: 'ذخیره', cancelButtonText: 'انصراف', preConfirm: () => document.getElementById('swal-input1').value });
+            if (newApiKey) {
+                apiKey = newApiKey;
+                localStorage.setItem('apiKey', apiKey); 
+                Swal.fire({ icon: 'success', title: 'ذخیره شد!', text: 'کلید API شما با موفقیت ذخیره شد.', confirmButtonText: 'عالی' });
+            }
+        });
+        
+        confirmButton.addEventListener('click', startSearch);
+        exportAllButton.addEventListener('click', exportAllData);
+    });
+</script>
+
+</body>
+</html>
+
